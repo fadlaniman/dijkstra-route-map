@@ -1,10 +1,9 @@
 <?php
 
-include_once("../model/connection.php");
-include_once("../controller/nodeController.php");
-include_once("../controller/graphController.php");
-include_once("../controller/dijkstraController.php");
-
+include_once("model/connection.php");
+include_once("controller/nodeController.php");
+include_once("controller/graphController.php");
+include_once("controller/dijkstraController.php");
 
 $db = new Database($servername, $username, $password, $dbname);
 $nodesController = new NodesController($db);
@@ -22,20 +21,23 @@ while ($row = $node->fetch_assoc()) {
 while ($row = $graph->fetch_assoc()) {
     $graphs[] = $row;
 }
+
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $start_node_name = $_POST['start_id'];
+    $djikstraController = new DijkstraController(count($res->fetch_all()));
+    $lat = $_POST['start_lat'];
+    $lng = $_POST['start_lng'];
     $end_node_name = $_POST['end_id'];
-    $sumVertex = count($res->fetch_all());
-    $djikstraController = new DijkstraController($sumVertex);
     foreach ($res as $data) {
         $djikstraController->addVertexData($data['id'], $data['name'], $data['latitude'], $data['longitude']);
     }
     foreach ($graph as $data) {
         $djikstraController->addEdge($data['start_node_id'], $data['end_node_id'], $data['distance']);
     }
-    list($distance, $path) = $djikstraController->dijkstra($start_node_name, $end_node_name);
+    list($distance, $path) = $djikstraController->findShortestPathFromLocation($lat, $lng, $end_node_name, $nodes);
     $coordinates = $path['coordinates'];
 }
+
 
 ?>
 
@@ -80,11 +82,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!--end::Third Party Plugin(Bootstrap Icons)-->
 
     <!--begin::Required Plugin(AdminLTE)-->
-    <link rel="stylesheet" href="../public/assets/dist/css/adminlte.css" />
+    <link rel="stylesheet" href="public/assets/dist/css/adminlte.css" />
     <!--end::Required Plugin(AdminLTE)-->
 
     <!--begin::Required Plugin(Leaflet Js)-->
-    <link rel="stylesheet" href="../node_modules/leaflet/dist/leaflet.css" />
+    <link rel="stylesheet" href="node_modules/leaflet/dist/leaflet.css" />
     <!--end::Required Plugin(Leaflet Js)-->
 </head>
 
@@ -92,11 +94,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!--begin::App Wrapper-->
     <div class="app-wrapper">
         <!--begin::Header-->
-        <?php include_once('../views/components/header.php') ?>
+        <?php include_once('views/components/header.php') ?>
         <!--end::Header-->
 
         <!--begin::Sidebar-->
-        <?php include_once('../views/components/sidebar.php') ?>
+        <?php include_once('views/components/sidebar.php') ?>
         <!--end::Sidebar-->
 
         <!--begin::App Main-->
@@ -123,10 +125,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="col">
                             <?php
                             if (isset($_SESSION['success'])) {
-                                include_once('components/modals/success.php');
+                                include_once('views/components/modals/success.php');
                                 unset($_SESSION['success']);
                             } elseif (isset($_SESSION['error'])) {
-                                include_once('components/modals/error.php');
+                                include_once('views/components/modals/error.php');
                                 unset($_SESSION['error']);
                             }
                             ?>
@@ -147,31 +149,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="col">
                             <div id="map" style="height: 500px;"></div>
                         </div>
-                        <div class="col-3">
+                        <div class="col-2">
                             <form action="index.php" method="post">
-                                <select id="start_id" name="start_id" class="form-select mb-2" required>
-                                    <option selected disabled>Pilih Lokasi Awal</option>
+                                <div class="form-group">
+                                    <input type="text" class="form-control" id="start_lat" name="start_lat" value="<?php echo isset($_POST['start_lat']) ? $_POST['start_lat'] : '' ?>" hidden>
+                                </div>
+                                <div class="form-group">
+                                    <input type="text" class="form-control" id="start_lng" name="start_lng" value="<?php echo isset($_POST['start_lng']) ? $_POST['start_lng'] : '' ?>" hidden>
+                                </div>
+                                <select id=" end_id" name="end_id" class="form-select mb-2" required>
+                                    <option selected disabled>Pilih Lokasi Tambak</option>
                                     <?php
+                                    // Menampilkan pilihan lokasi akhir
                                     $res = $nodesController->index();
                                     if ($res->num_rows > 0)
                                         while ($row = $res->fetch_assoc()) {
-                                            echo "<option  value='" . $row['name'] . "'>" . $row['name'] . "</option>";
+                                            if ($row['category'] == 'tambak') {
+                                                // Memeriksa apakah nilai dipilih, jika ya beri atribut 'selected'
+                                                $selected = (isset($_POST['end_id']) && $_POST['end_id'] == $row['name']) ? 'selected' : '';
+                                                echo "<option value='" . $row['name'] . "' $selected>" . $row['name'] . "</option>";
+                                            }
                                         }
                                     ?>
                                 </select>
-                                <select id="end_id" name="end_id" class="form-select mb-2" required>
-                                    <option selected disabled>Pilih Lokasi Akhir</option>
-                                    <?php
-                                    $res = $nodesController->index();
-                                    if ($res->num_rows > 0)
-                                        while ($row = $res->fetch_assoc()) {
-                                            echo "<option  value='" . $row['name'] . "'>" . $row['name'] . "</option>";
-                                        }
-                                    ?>
-                                </select>
+
                                 <button class="btn btn-primary">Cari</button>
+
                             </form>
                         </div>
+
                     </div>
                 </div>
                 <!--end::Container-->
@@ -183,7 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!--end::App Main-->
 
         <!--begin::Footer-->
-        <?php include_once('../views/components/footer.php') ?>
+        <?php include_once('views/components/footer.php') ?>
         <!--end::Footer-->
 
     </div>
@@ -191,112 +197,148 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <!--begin::Script-->
     <!--begin::Required Plugin(AdminLTE)-->
-    <script src="../public/assets/dist/js/adminlte.js"></script>
+    <script src="public/assets/dist/js/adminlte.js"></script>
     <!--end::Required Plugin(AdminLTE)-->
 
-    <script src="../node_modules/leaflet/dist/leaflet.js"></script>
-
+    <script src="node_modules/leaflet/dist/leaflet.js"></script>
 
     <script>
         var nodes = <?php echo json_encode($nodes); ?>;
         var graphs = <?php echo json_encode($graphs); ?>;
         var coordinates = <?php echo json_encode($coordinates); ?>;
-        var bounds = []
+        var bounds = [];
+
+        function findNodeByCoordinates(lat, lng) {
+            return nodes.find(function(node) {
+                return Math.abs(node.latitude - lat) < 0.0001 && Math.abs(node.longitude - lng) < 0.0001;
+            });
+        }
 
         // Membuat peta
-        var map = L.map("map");
+        var map = L.map('map').setView([51.505, -0.09], 13);
 
         // Menambahkan tile layer ke peta
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }).addTo(map);
 
-
-        var customIcon = L.icon({
-            className: 'marker',
-            iconUrl: '../node_modules/leaflet/dist/images/marker-icon-2x.png',
+        L.icon({
+            className: "marker",
+            iconUrl: "node_modules/leaflet/dist/images/marker-icon-2x.png",
             iconSize: [24],
             iconAnchor: [16, 32],
             popupAnchor: [0, -32],
-
         });
+
+        var icon = L.icon({
+            iconUrl: "node_modules/leaflet/dist/images/marker.png",
+            iconSize: [29],
+            iconAnchor: [12, 40],
+            popupAnchor: [1, -34],
+        });
+
 
         // Menambahkan marker untuk setiap titik koordinat
-        nodes.forEach(function(coord) {
-            var marker = L.marker([coord.latitude, coord.longitude]).addTo(map);
-            bounds.push([coord.latitude, coord.longitude])
+        var marker = nodes.forEach(function(coord) {
+            if (coord.category == 'tambak') {
+                var marker = L.marker([coord.latitude, coord.longitude], {
+                    icon: icon,
+                }).addTo(map);
 
-            // Menambahkan label dengan nama titik
-            marker.bindTooltip((coord.name).toString(), {
-                permanent: true,
-                direction: 'top',
-                className: 'marker-label'
-            }).openTooltip();
+
+                var popupContent =
+                    `<div class="card" style="width: 18rem;">
+                        <img src="./${coord.image}" class="card-img-top" alt="photo" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                        <h4 class="card-text"><strong>${coord.name}</strong></h4>
+                        <p class="card-text"><strong>Pemilik:</strong> ${coord.author}</p>
+                        <p class="card-text"><strong>Keterangan:</strong> ${coord.description}</p>
+                        <p class="card-text"><strong>Harga:</strong> ${Intl.NumberFormat('id-ID', {style: 'currency',currency: 'IDR'}).format(coord.price)}</p>
+                        <p class="card-text"><strong>Telepon:</strong> ${coord.phone}</p>
+                        </div>
+                        </div>`;
+                marker.bindPopup(popupContent);
+            } else {
+
+                var marker = L.marker([coord.latitude, coord.longitude]).addTo(map);
+            }
+            marker
+                .bindTooltip(coord.name.toString(), {
+                    permanent: true,
+                    direction: "top",
+                    className: "marker-label",
+                    offset: coord.category == 'tambak' ? [15, -30] : [0, 0]
+                })
+                .openTooltip();
+
+            bounds.push([coord.latitude, coord.longitude]);
+
 
         });
-
 
         // Menampilkan rute
         graphs.forEach(function(graph) {
-            L.polyline([
-                [graph.start_latitude, graph.start_longitude],
-                [graph.end_latitude, graph.end_longitude],
-            ], {
-                color: 'blue',
-                weight: 2
-            }).addTo(map)
-
-        })
+            L.polyline(
+                [
+                    [graph.start_latitude, graph.start_longitude],
+                    [graph.end_latitude, graph.end_longitude],
+                ], {
+                    color: "blue",
+                    weight: 2,
+                }
+            ).addTo(map);
+        });
         map.fitBounds(bounds);
 
-        var icon = L.icon({
-            iconUrl: '../node_modules/leaflet/dist/images/marker.png',
-            iconSize: [33],
-            iconAnchor: [20, 40],
-            popupAnchor: [0, -40]
+        var marker = L.marker([51.505, -0.09]).addTo(map)
+        marker
+            .bindTooltip('T0'.toString(), {
+                permanent: true,
+                direction: "top",
+                className: "marker-label",
+            })
+            .openTooltip();
+
+        map.on('click', function(e) {
+            var lat = e.latlng.lat;
+            var lng = e.latlng.lng;
+
+            marker.setLatLng([lat, lng])
+            document.getElementById('start_lat').value = lat;
+            document.getElementById('start_lng').value = lng;
         });
 
         var latlngs = [];
 
         // Memberi tanda marker untuk rute terdekat
-        coordinates.forEach(function(coord) {
-            var marker = L.marker([coord.lat, coord.lng], {
-                icon: icon
-            }).addTo(map);
+        coordinates.forEach(function(coord, $index) {
+            var node = findNodeByCoordinates(coord.lat, coord.lng);
+            if ($index === 0) {
+                var marker = L.marker([coord.lat, coord.lng]).addTo(map);
+                marker
+                    .bindTooltip('T0'.toString(), {
+                        permanent: true,
+                        direction: "top",
+                        className: "marker-label",
+                    })
+                    .openTooltip();
+            }
             latlngs.push(coord);
-            map.fitBounds(latlngs)
+            if (node) {
+                map.fitBounds(latlngs);
+                bounds.push([coord.lat, coord.lng]);
+
+            }
         });
 
         // Menampilkan rute terdekat
         var polyline = L.polyline(latlngs, {
-            color: 'red',
-            weight: 4
-        }).addTo(map)
+            color: "red",
+            weight: 3,
+        }).addTo(map);
     </script>
 
 
-    <script>
-        const SELECTOR_SIDEBAR_WRAPPER = '.sidebar-wrapper';
-        const Default = {
-            scrollbarTheme: 'os-theme-light',
-            scrollbarAutoHide: 'leave',
-            scrollbarClickScroll: true,
-        };
-        document.addEventListener('DOMContentLoaded', function() {
-            const sidebarWrapper = document.querySelector(SELECTOR_SIDEBAR_WRAPPER);
-            if (sidebarWrapper && typeof OverlayScrollbarsGlobal?.OverlayScrollbars !== 'undefined') {
-                OverlayScrollbarsGlobal.OverlayScrollbars(sidebarWrapper, {
-                    scrollbars: {
-                        theme: Default.scrollbarTheme,
-                        autoHide: Default.scrollbarAutoHide,
-                        clickScroll: Default.scrollbarClickScroll,
-                    },
-                });
-            }
-        });
-    </script>
-    <!--end::OverlayScrollbars Configure-->
-    <!-- OPTIONAL SCRIPTS -->
 </body>
 <!--end::Body-->
 

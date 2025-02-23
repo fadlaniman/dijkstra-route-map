@@ -95,6 +95,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
                             </ol>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col">
+                            <?php
+                            if (isset($_SESSION['success'])) {
+                                include_once('../components/modals/success.php');
+                                unset($_SESSION['success']);
+                            } elseif (isset($_SESSION['error'])) {
+                                include_once('../components/modals/error.php');
+                                unset($_SESSION['error']);
+                            }
+                            ?>
+                        </div>
+                    </div>
                     <!--end::Row-->
                 </div>
                 <!--end::Container-->
@@ -121,19 +134,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
                                     </div>
                                 </div>
                                 <div class="card-body">
-                                    <form action="edit.php?id=<?php echo $res['id'] ?>&action=update" method="post">
+                                    <form action="edit.php?id=<?php echo $res['id'] ?>&action=update" method="post" enctype="multipart/form-data">
                                         <div class="form-group mb-2">
                                             <label for="name">Name</label>
                                             <input type="text" id="name" name="name" value="<?php echo $res['name'] ?>" class="form-control" required>
                                         </div>
                                         <div class="form-group mb-2">
                                             <label for="latitude">Latitude</label>
-                                            <input type="float" id="latitude" name="latitude" value="<?php echo $res['latitude'] ?>" class="form-control" required>
+                                            <input type="number" step="any" id="latitude" name="latitude" value="<?php echo $res['latitude'] ?>" class="form-control" required>
                                         </div>
                                         <div class="form-group mb-2">
                                             <label for="longitude">Longitude</label>
-                                            <input type="float" id="longitude" name="longitude" value="<?php echo $res['longitude'] ?>" class="form-control" required>
+                                            <input type="number" step="any" id="longitude" name="longitude" value="<?php echo $res['longitude'] ?>" class="form-control" required>
                                         </div>
+
+                                        <?php if ($res['category'] === 'tambak') : ?>
+                                            <div class="form-group mb-2">
+                                                <label for="author">Author</label>
+                                                <input type="text" id="author" name="author" value="<?php echo $res['author'] ?>" class="form-control" required>
+                                            </div>
+                                            <div class="form-group mb-2">
+                                                <label for="phone">Phone</label>
+                                                <input type="text" id="phone" name="phone" value="<?php echo $res['phone'] ?>" class="form-control">
+                                            </div>
+                                            <div class="form-group mb-2">
+                                                <label for="description">Description</label>
+                                                <textarea name="description" id="description" class="form-control"><?php echo $res['description'] ?></textarea>
+                                            </div>
+                                            <div class="form-group mb-2">
+                                                <label for="price">Price</label>
+                                                <input type="number" step="any" id="price" name="price" value="<?php echo $res['price'] ?>" class="form-control">
+                                            </div>
+                                            <div class="form-group mb-2">
+                                                <div class="img-thumbnail">
+                                                    <img src="<?php echo '../../' .  $res['image'] ?>" alt="Image" class="img-fluid rounded" style="width:40%;">
+                                                </div>
+                                            </div>
+                                            <div class="form-group mb-2">
+                                                <label for="image">Photo</label>
+                                                <input type="file" id="image" name="image" class="form-control" accept=".jpg, .jpeg, .png">
+                                            </div>
+                                        <?php endif; ?>
+
                                         <div class="form-group mb-2">
                                             <a href="../node.php" class="btn btn-secondary">Cancel</a>
                                             <input type="submit" value="Update node" class="btn btn-success float-right">
@@ -190,7 +232,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
 
             document.getElementById("latitude").value = lat;
             document.getElementById("longitude").value = lng;
-            console.log(e)
         });
     </script>
 

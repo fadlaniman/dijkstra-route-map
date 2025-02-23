@@ -1,10 +1,8 @@
 <?php
 
-
 class DijkstraController
 {
-
-    private $adj_matrix;
+    public $adj_matrix;
     private $size;
     private $vertex_data; // Menyimpan data vertex dengan ID asli
     private $vertex_map;  // Memetakan ID asli ke indeks array
@@ -40,6 +38,67 @@ class DijkstraController
         $this->adj_matrix[$end_index][$start_index] = $weight; // Untuk graf tak berarah
     }
 
+    // Fungsi untuk menghitung jarak menggunakan rumus Haversine
+    public function calculate_distance($lat1, $lon1, $lat2, $lon2)
+    {
+        $earth_radius = 6371; // Radius Bumi dalam kilometer
+
+        if ($lat1 == '' || $lat2 == '') {
+            header('Location: index.php');
+            $_SESSION['error'] = 'Pilih lokasi awal.';
+        }
+
+        // Menghitung perbedaan koordinat
+        $lat_diff = deg2rad($lat2 - $lat1);
+        $lon_diff = deg2rad($lon2 - $lon1);
+
+        // Menghitung jarak menggunakan rumus Haversine
+        $a = sin($lat_diff / 2) * sin($lat_diff / 2) +
+            cos(deg2rad($lat1)) * cos(deg2rad($lat2)) *
+            sin($lon_diff / 2) * sin($lon_diff / 2);
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+
+        // Menghitung jarak
+        $distance = $earth_radius * $c;
+        return $distance; // Jarak dalam kilometer
+    }
+
+    public function findNearNode($lat, $lng, $nodes)
+    {
+        $coordinates = [];
+
+        // Menambahkan titik awal (koordinat awal) sebagai node pertama
+        $coordinates[] = [
+            'name' => 'T0',
+            'lat' => $lat,
+            'lng' => $lng,
+            'distance' => 0 // Jarak ke dirinya sendiri adalah 0
+        ];
+
+        // Menghitung jarak untuk setiap node
+        foreach ($nodes as $node) {
+            $distance = $this->calculate_distance($lat, $lng, $node['latitude'], $node['longitude']);
+            $coordinates[] = [
+                'name' => $node['name'],
+                'lat' => $node['latitude'],
+                'lng' => $node['longitude'],
+                'distance' => $distance
+            ];
+        }
+
+        // Menyortir array berdasarkan jarak (dari yang terdekat)
+        usort($coordinates, function ($a, $b) {
+            return $a['distance'] <=> $b['distance'];
+        });
+
+        // Mengembalikan path dari node awal ke node yang paling dekat
+        // Node pertama adalah titik awal, node kedua adalah node terdekat
+        return [
+            0 => $coordinates[0], // Titik awal
+            1 => $coordinates[1] // Node terdekat
+        ];
+    }
+
     // Algoritma Dijkstra
     public function dijkstra($start_vertex_data, $end_vertex_data)
     {
@@ -48,8 +107,7 @@ class DijkstraController
 
         if ($start_vertex === false || $end_vertex === false) {
             header('Location: index.php');
-            $_SESSION['error'] = 'Data node tidak ditemukan.';
-            throw new Exception("Data node tidak ditemukan.");
+            $_SESSION['error'] = 'Pilih lokasi tujuan.';
         }
 
         // Inisialisasi jarak dan predecessors
@@ -116,5 +174,45 @@ class DijkstraController
         }
         $_SESSION['success'] = 'Rute terdekat berhasil ditemukan.';
         return ['path' => implode(' -> ', $path), 'coordinates' => $coordinates];
+    }
+
+    // Fungsi baru untuk mencari jalur terdekat dari titik awal ke titik tujuan
+    public function findShortestPathFromLocation($start_lat, $start_lng, $end_vertex_data, $nodes)
+    {
+        // Mencari node terdekat dari titik awal
+        $nearNode = $this->findNearNode($start_lat, $start_lng, $nodes);
+
+        // Data titik awal
+        $start_point = [
+            'name' => 'Start Point',
+            'lat' => $start_lat,
+            'lng' => $start_lng
+        ];
+
+        // Node terdekat
+        $nearest_node = $nearNode[1];
+
+        // Jarak dari titik awal ke node terdekat
+        $distance_to_nearest_node = $this->calculate_distance($start_lat, $start_lng, $nearest_node['lat'], $nearest_node['lng']);
+
+        // Menggunakan node terdekat sebagai titik awal dalam pencarian jalur terpendek
+        $start_vertex_data = $nearest_node['name'];
+
+        // Memanggil fungsi dijkstra dengan node terdekat sebagai titik awal
+        list($dijkstra_distance, $dijkstra_path) = $this->dijkstra($start_vertex_data, $end_vertex_data);
+
+        // Total jarak = jarak dari titik awal ke node terdekat + jarak dari node terdekat ke tujuan
+        $total_distance = $distance_to_nearest_node + $dijkstra_distance;
+
+        // Gabungkan jalur dari titik awal ke node terdekat dengan jalur dari node terdekat ke tujuan
+        $full_path = [
+            'path' => 'Start Point -> ' . $dijkstra_path['path'],
+            'coordinates' => array_merge(
+                [['lat' => $start_lat, 'lng' => $start_lng]], // Titik awal
+                $dijkstra_path['coordinates'] // Jalur dari node terdekat ke tujuan
+            )
+        ];
+
+        return [$total_distance, $full_path];
     }
 }

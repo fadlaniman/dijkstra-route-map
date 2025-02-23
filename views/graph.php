@@ -4,7 +4,9 @@ include_once("../controller/graphController.php");
 
 $db = new Database($servername, $username, $password, $dbname);
 $graphController = new GraphController($db);
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['action'] === 'delete') {
+$res = $graphController->index();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $graphController->destroy($_GET['id']);
 }
 ?>
@@ -46,11 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
     <!-- Include DataTables CSS -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css" />
 
-    <!-- Link ke JavaScript Bootstrap -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- SweetAlert2 -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
@@ -105,11 +103,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
                         <div class="col">
                             <div class="card">
                                 <div class="card-header d-flex align-items-center justify-content-between">
-                                    <h6 class="m-0 font-weight-bold text-primary">DataTables</h6>
+                                    <h6 class="m-0 font-weight-bold text-primary">Dataset</h6>
                                     <a href="graph/create.php" class="btn btn-primary ms-auto">Tambah Data</a>
                                 </div>
                                 <div class="card-body">
-                                    <table id="table" class="table table-hover">
+                                    <table id="table" class="table">
                                         <thead>
                                             <tr>
                                                 <th>No</th>
@@ -120,60 +118,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <?php
-                                            $res = $graphController->index();
-                                            if ($res->num_rows > 0)
-                                                $index = 1;
-                                            while ($row = $res->fetch_assoc()) {
-                                                echo '<tr>
-                                                <td>' . $index++ . '</td>
-                                                <td>' . $row['start_node_name'] . '</td>
-                                                <td>' . $row['end_node_name'] . '</td>
-                                                <td>' . $row['distance'] . '</td>
-                                                <td class="project-actions text-right">
-                                                    <a class="btn btn-primary btn-sm" href="./graph/show.php?id=' . $row['id'] . '"><i class="bi bi-eye"></i></a>
-                                                    <a class="btn btn-info btn-sm" href="./graph/edit.php?id=' . $row['id'] . '"><i class="bi bi-pen"></i></a>
-                                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modal-default' . $row['id'] . '"><i class="bi bi-trash"></i></button>
-                                                </td>
-                                            </tr>';
-                                            }
-                                            ?>
+                                            <?php if ($res->num_rows > 0) : ?>
+                                                <?php $index = 0 ?>
+                                                <?php while ($row = $res->fetch_assoc()): ?>
+                                                    <tr>
+                                                        <td> <?php echo $index++ ?></td>
+                                                        <td><?php echo $row['start_node_name'] ?></td>
+                                                        <td><?php echo $row['end_node_name'] ?></td>
+                                                        <td><?php echo $row['distance'] ?></td>
+                                                        <td class="project-actions text-right">
+                                                            <a class="btn btn-primary btn-sm" href="./graph/show.php?id=<?php echo $row['id'] ?>"><i class="bi bi-eye"></i></a>
+                                                            <a class="btn btn-info btn-sm" href="./graph/edit.php?id=<?php echo $row['id'] ?>"><i class="bi bi-pen"></i></a>
+                                                            <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modal-default?id=<?php echo $row['id'] ?>"><i class="bi bi-trash"></i></button>
+                                                        </td>
+                                                    </tr>
+                                                <?php endwhile ?>
+                                            <?php endif ?>
                                         </tbody>
                                     </table>
                                 </div>
-                                <!-- modal -->
-                                <?php
-                                $res = $graphController->index();
-                                if ($res->num_rows > 0) {
-                                    while ($row = $res->fetch_assoc()) {
-                                        echo '
-                                    <form class="modal fade" id="modal-default' . $row['id'] . '" method="post" action="graph.php?id=' . $row['id'] . '&action=delete">
-                                        <div class="modal-dialog">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h4 class="modal-title">Confirm Delete</h4>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <p>Are you sure you want to delete graph "' . $row['start_node_name'] . ' - ' . $row['end_node_name'] . '"?</p>
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                                    <button type="submit" class="btn btn-danger">Delete</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </form>';
-                                    }
-                                }
-                                ?>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
+            <?php $res = $graphController->index() ?>
+            <?php if ($res->num_rows > 0) : ?>
+                <?php while ($row = $res->fetch_assoc()): ?>
+                    <!-- modal -->
+                    <form class="modal fade" id="modal-default?id=<?php echo $row['id'] ?>" method="post" action="graph.php?id=<?php echo $row['id'] ?>">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h4 class="modal-title">Confirm Delete</h4>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>Are you sure you want to delete graph " <?php echo $row['start_node_name'] . ' - ' .  $row['end_node_name'] ?> " ?</p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                <?php endwhile ?>
+            <?php endif ?>
+
         </main>
+
 
         <!--begin::Footer-->
         <?php include_once('../views/components/footer.php') ?>
@@ -195,7 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
     <!--end::Required Plugin(Bootstrap 5)-->
 
     <!-- AdminLTE App -->
-    <script src="../public/assets/dist/js/adminlte.min.js"></script>
+    <script src="../public/assets/dist/js/adminlte.js"></script>
 
     <!-- Page specific script -->
     <script>

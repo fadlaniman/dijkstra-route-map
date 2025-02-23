@@ -1,13 +1,12 @@
 <?php
-$currentPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$currentPage = basename($currentPath);
+$currentPage = basename($_SERVER['REQUEST_URI']);
 ?>
 
 <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
     <!--begin::Sidebar Brand-->
     <div class="sidebar-brand">
         <!--begin::Brand Link-->
-        <a href="/djikstra/views/index.php" class="brand-link">
+        <a href="/djikstra/index.php" class="brand-link">
             <!--begin::Brand Text-->
             <span class="brand-text fw-light">Dijkstra</span>
             <!--end::Brand Text-->
@@ -32,7 +31,7 @@ $currentPage = basename($currentPath);
                 </li>
                 <li class="nav-header text-uppercase">organize</li>
                 <li class="nav-item">
-                    <a href="/djikstra/views/index.php" class="nav-link <?php echo ($currentPage == 'index.php') ? 'active' : '' ?>">
+                    <a href="/djikstra/index.php" class="nav-link <?php echo ($currentPage == 'index.php') ? 'active' : '' ?>">
                         <i class="nav-icon bi bi-crosshair"></i>
                         <p>Rute</p>
                     </a>
@@ -40,13 +39,13 @@ $currentPage = basename($currentPath);
                 <li class="nav-item">
                     <a href="/djikstra/views/node.php" class="nav-link <?php echo ($currentPage == 'node.php') ? 'active' : '' ?>">
                         <i class="nav-icon bi bi-geo-alt"></i>
-                        <p>Node</p>
+                        <p>Nodes</p>
                     </a>
                 </li>
                 <li class="nav-item">
                     <a href="/djikstra/views/graph.php" class="nav-link <?php echo ($currentPage == 'graph.php') ? 'active' : '' ?>">
                         <i class="nav-icon bi bi-map"></i>
-                        <p>Graph</p>
+                        <p>Edges</p>
                     </a>
                 </li>
             </ul>

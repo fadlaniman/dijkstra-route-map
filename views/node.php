@@ -4,7 +4,8 @@ include_once("../controller/nodeController.php");
 
 $db = new Database($servername, $username, $password, $dbname);
 $nodesController = new NodesController($db);
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['action'] === 'delete') {
+$res = $nodesController->index();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nodesController->destroy($_GET['id']);
 }
 ?>
@@ -102,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
                         <div class="col">
                             <div class="card">
                                 <div class="card-header d-flex align-items-center justify-content-between">
-                                    <h6 class="m-0 font-weight-bold text-primary">DataTables</h6>
+                                    <h6 class="m-0 font-weight-bold text-primary">Dataset</h6>
                                     <a href="node/create.php" class="btn btn-primary ms-auto">Tambah Data</a>
                                 </div>
                                 <div class="card-body">
@@ -117,54 +118,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <?php
-                                            $res = $nodesController->index();
-                                            if ($res->num_rows > 0)
-                                                $index = 1;
-
-                                            while ($row = $res->fetch_assoc()) {
-                                                echo "<tr>
-                                            <td>" . $index++ . "</td>
-                                            <td>" . $row['name'] . "</td>
-                                            <td>" . $row['latitude'] . "</td>
-                                            <td>" . $row['longitude'] . '</td>
-                                            <td class="project-actions text-right"> 
-                                            <a class="btn btn-primary btn-sm" href="./node/show.php?id=' . $row['id'] . '"><i class="bi bi-eye"></i></a>
-                                            <a class="btn btn-info btn-sm" href="./node/edit.php?id=' . $row['id'] . '"><i class="bi bi-pen"></i></a>
-                                            <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modal-default' . $row['id'] . '"><i class="bi bi-trash"></i></button>
-                                            </td
-                                            </tr>';
-                                            }
-                                            ?>
+                                            <?php if ($res->num_rows > 0) : ?>
+                                                <?php $index = 0 ?>
+                                                <?php while ($row = $res->fetch_assoc()): ?>
+                                                    <tr>
+                                                        <td> <?php echo $index++ ?></td>
+                                                        <td><?php echo $row['name'] ?></td>
+                                                        <td><?php echo $row['latitude'] ?></td>
+                                                        <td><?php echo $row['longitude'] ?></td>
+                                                        <td class="project-actions text-right">
+                                                            <a class="btn btn-primary btn-sm" href="./node/show.php?id=<?php echo $row['id'] ?>"><i class="bi bi-eye"></i></a>
+                                                            <a class="btn btn-info btn-sm" href="./node/edit.php?id=<?php echo $row['id'] ?>"><i class="bi bi-pen"></i></a>
+                                                            <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modal-default?id=<?php echo $row['id'] ?>"><i class="bi bi-trash"></i></button>
+                                                        </td>
+                                                    </tr>
+                                                <?php endwhile ?>
+                                            <?php endif ?>
                                         </tbody>
                                     </table>
                                 </div>
+
                                 <!-- modal -->
-                                <?php
-                                $res = $nodesController->index();
-                                if ($res->num_rows > 0) {
-                                    while ($row = $res->fetch_assoc()) {
-                                        echo '
-                                    <form class="modal fade" id="modal-default' . $row['id'] . '" method="post" action="node.php?id=' . $row['id'] . '&action=delete">
-                                        <div class="modal-dialog">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h4 class="modal-title">Confirm Delete</h4>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <p>Are you sure you want to delete node "' . $row['name'] . '"?</p>
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                                    <button type="submit" class="btn btn-danger">Delete</button>
+                                <?php $res = $nodesController->index() ?>
+                                <?php if ($res->num_rows > 0) : ?>
+                                    <?php while ($row = $res->fetch_assoc()): ?>
+                                        <form class="modal fade" id="modal-default?id=<?php echo $row['id'] ?>" method="post" action="node.php?id=<?php echo $row['id'] ?>">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h4 class="modal-title">Confirm Delete</h4>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <p>Are you sure you want to delete node " <?php echo $row['name'] ?> " ?</p>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                        <button type="submit" class="btn btn-danger">Delete</button>
+                                                    </div>
                                                 </div>
                                             </div>
-                                        </div>
-                                    </form>';
-                                    }
-                                }
-                                ?>
+                                        </form>
+                                    <?php endwhile ?>
+                                <?php endif ?>
                             </div>
                         </div>
                     </div>

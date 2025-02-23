@@ -93,6 +93,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
                             </ol>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col">
+                            <?php
+                            if (isset($_SESSION['success'])) {
+                                include_once('../components/modals/success.php');
+                                unset($_SESSION['success']);
+                            } elseif (isset($_SESSION['error'])) {
+                                include_once('../components/modals/error.php');
+                                unset($_SESSION['error']);
+                            }
+                            ?>
+                        </div>
+                    </div>
                     <!--end::Row-->
                 </div>
                 <!--end::Container-->
@@ -119,24 +132,87 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
                                     </div>
                                 </div>
                                 <div class="card-body">
-                                    <form action="create.php?action=store" method="post">
+                                    <form action="create.php?action=store" method="post" enctype="multipart/form-data">
+                                        <div class="form-group mb-2">
+                                            <label for="category">Category</label>
+                                            <select id="category" name="category" class="form-control" required onchange="toggleInputs()">
+                                                <option value="" selected disabled>Select Category</option>
+                                                <option value="persimpangan">Persimpangan</option>
+                                                <option value="tambak">Tambak</option>
+                                            </select>
+                                        </div>
                                         <div class="form-group mb-2">
                                             <label for="name">Name</label>
                                             <input type="text" id="name" name="name" class="form-control" required>
                                         </div>
                                         <div class="form-group mb-2">
                                             <label for="latitude">Latitude</label>
-                                            <input type="float" id="latitude" name="latitude" class="form-control" required>
+                                            <input type="number" step="any" id="latitude" name="latitude" class="form-control" required>
                                         </div>
                                         <div class="form-group mb-2">
                                             <label for="longitude">Longitude</label>
-                                            <input type="float" id="longitude" name="longitude" class="form-control" required>
+                                            <input type="number" step="any" id="longitude" name="longitude" class="form-control" required>
+                                        </div>
+                                        <div class="form-group mb-2" id="authorGroup">
+                                            <label for="author">Author</label>
+                                            <input type="text" id="author" name="author" class="form-control">
+                                        </div>
+                                        <div class="form-group mb-2" id="phoneGroup">
+                                            <label for="phone">Phone</label>
+                                            <input type="text" id="phone" name="phone" class="form-control">
+                                        </div>
+                                        <div class="form-group mb-2" id="descriptionGroup">
+                                            <label for="description">Description</label>
+                                            <textarea name="description" id="description" class="form-control"></textarea>
+                                        </div>
+                                        <div class="form-group mb-2" id="priceGroup">
+                                            <label for="price">Price</label>
+                                            <input type="number" id="price" name="price" class="form-control">
+                                        </div>
+                                        <div class="form-group mb-2" id="imageGroup">
+                                            <label for="image">Photo</label>
+                                            <input type="file" id="image" name="image" class="form-control" accept=".jpg, .jpeg, .png">
                                         </div>
                                         <div class="form-group mb-2">
                                             <a href="../node.php" class="btn btn-secondary">Cancel</a>
                                             <input type="submit" value="Create new node" class="btn btn-success float-right">
                                         </div>
                                     </form>
+
+                                    <script>
+                                        function toggleInputs() {
+                                            var category = document.getElementById("category").value;
+                                            var authorGroup = document.getElementById("authorGroup");
+                                            var descriptionGroup = document.getElementById("descriptionGroup");
+                                            var priceGroup = document.getElementById("priceGroup");
+                                            var imageGroup = document.getElementById("imageGroup");
+                                            var phoneGroup = document.getElementById("phoneGroup");
+
+                                            if (category === "tambak") {
+                                                authorGroup.style.display = "block";
+                                                descriptionGroup.style.display = "block";
+                                                priceGroup.style.display = "block";
+                                                imageGroup.style.display = "block";
+                                                phoneGroup.style.display = "block";
+
+                                            } else if (category === "persimpangan") {
+                                                authorGroup.style.display = "none";
+                                                descriptionGroup.style.display = "none";
+                                                priceGroup.style.display = "none";
+                                                imageGroup.style.display = "none";
+                                                phoneGroup.style.display = "none";
+                                            } else {
+                                                authorGroup.style.display = "none";
+                                                descriptionGroup.style.display = "none";
+                                                priceGroup.style.display = "none";
+                                                imageGroup.style.display = "none";
+                                                phoneGroup.style.display = "none";
+                                            }
+                                        }
+
+                                        // Initial call to set the correct visibility based on the default selected category
+                                        toggleInputs();
+                                    </script>
                                 </div>
                                 <!-- /.card-body -->
                             </div>

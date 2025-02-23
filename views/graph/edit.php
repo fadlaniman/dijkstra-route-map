@@ -103,6 +103,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
                             </ol>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col">
+                            <?php
+                            if (isset($_SESSION['success'])) {
+                                include_once('../components/modals/success.php');
+                                unset($_SESSION['success']);
+                            } elseif (isset($_SESSION['error'])) {
+                                include_once('../components/modals/error.php');
+                                unset($_SESSION['error']);
+                            }
+                            ?>
+                        </div>
+                    </div>
                     <!--end::Row-->
                 </div>
                 <!--end::Container-->
@@ -140,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_GET['action']) && $_GET['ac
                                         <div class="form-group mb-2">
                                             <label for="distance">Distance</label>
 
-                                            <input type="float" id="distance" name="distance" value="<?php echo $res['distance'] ?>" class="form-control" required>
+                                            <input type="number" step="any" id="distance" name="distance" value="<?php echo $res['distance'] ?>" class="form-control" required>
                                         </div>
                                         <div class="form-group mb-2">
                                             <a href="../graph.php" class="btn btn-secondary">Cancel</a>

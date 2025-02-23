@@ -125,27 +125,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                                     </div>
                                     <div class="form-group mb-2">
                                         <label for="latitude">Latitude</label>
-                                        <input type="float" id="latitude" name="latitude" value="<?php echo $res['latitude'] ?>" class="form-control" readonly>
+                                        <input type="number" id="latitude" name="latitude" value="<?php echo $res['latitude'] ?>" class="form-control" readonly>
                                     </div>
                                     <div class="form-group mb-2">
                                         <label for="longitude">Longitude</label>
-                                        <input type="float" id="longitude" name="longitude" value="<?php echo $res['longitude'] ?>" class="form-control" readonly>
+                                        <input type="number" id="longitude" name="longitude" value="<?php echo $res['longitude'] ?>" class="form-control" readonly>
                                     </div>
+
+                                    <?php if ($res['category'] === 'tambak') : ?>
+                                        <div class="form-group mb-2">
+                                            <label for="author">Author</label>
+                                            <input type="text" id="author" name="author" value="<?php echo $res['author'] ?>" class="form-control" readonly>
+                                        </div>
+                                        <div class="form-group mb-2">
+                                            <label for="phone">Phone</label>
+                                            <input type="text" id="phone" name="phone" value="<?php echo $res['phone'] ?>" class="form-control" readonly>
+                                        </div>
+                                        <div class="form-group mb-2">
+                                            <label for="description">Description</label>
+                                            <textarea name="description" id="description" class="form-control" readonly><?php echo $res['description'] ?></textarea>
+                                        </div>
+                                        <div class="form-group mb-2">
+                                            <label for="price">Price</label>
+                                            <input type="number" id="price" name="price" value="<?php echo $res['price'] ?>" class="form-control" readonly>
+                                        </div>
+                                        <div class="form-group mb-2">
+                                            <label for="image">Photo</label>
+                                            <div class="img-thumbnail">
+                                                <img src="<?php echo '../../' .  $res['image'] ?>" alt="Image" class="img-fluid rounded" style="width:40%;">
+                                            </div>
+                                        </div>
+                                    <?php endif; ?>
                                     <div class="form-group mb-2">
                                         <a href="../node.php" class="btn btn-secondary">Kembali</a>
                                     </div>
                                 </div>
                                 <!-- /.card-body -->
                             </div>
+                            <!-- /.col -->
                         </div>
-                        <!-- /.col -->
                     </div>
+                    <!--end::Container-->
+
+
                 </div>
-                <!--end::Container-->
-
-
-            </div>
-            <!--end::App Content-->
+                <!--end::App Content-->
 
         </main>
         <!--end::App Main-->
