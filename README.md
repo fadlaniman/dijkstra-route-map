@@ -52,3 +52,20 @@
 6. Trace the predecessors back from the destination to the start node to obtain the shortest route.
 
 *Source: [Wikipedia](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm)*
+
+## Result
+**Start node:** T1 | **Destination node:** T9
+| Item | Value |
+|:-----|:------|
+| Shortest route | T1 → T3 → T6 → T9 |
+| Total distance | 1397.47 m |
+
+#### Distance Breakdown
+| Edges | Distance (m) |
+|:--------|-------------:|
+| T1 → T3 | 527.4 |
+| T3 → T6 | 336.15 |
+| T6 → T9 | 533.92 |
+| **Total** | **1397.47** |
+
+The route is obtained by tracing predecessors back from T9: T9 ← T6 ← T3 ← T1.
