@@ -78,3 +78,23 @@ The route is obtained by tracing predecessors back from T9: T9 ← T6 ← T3 ←
   <a href="https://getbootstrap.com"><img src="https://img.shields.io/badge/Bootstrap-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" alt="Bootstrap"</a>
   <a href="https://www.apachefriends.org"><img src="https://img.shields.io/badge/XAMPP-FB7A24?style=for-the-badge&logo=xampp&logoColor=white" alt="XAMPP"></a>
 </p>
+
+## Installation
+#### 1. Clone Repository
+```bash
+git clone https://github.com/fadlaniman/dijkstra-route-map.git
+cd dijkstra-route-map
+```
+
+#### 2. Import Database
+```bash
+mysql -u root -p dijkstra < database.sql
+```
+#### 3. Running Application
+```bash
+php artisan serve
+```
+#### 4. Access the Application
+```bash
+Open your browser and go to `http://127.0.0.1:8000`.
+```
