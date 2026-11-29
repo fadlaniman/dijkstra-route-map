@@ -83,7 +83,6 @@ The route is obtained by tracing predecessors back from T9: T9 ← T6 ← T3 ←
 #### 1. Clone Repository
 ```bash
 git clone https://github.com/fadlaniman/dijkstra-route-map.git
-cd dijkstra-route-map
 ```
 
 #### 2. Import Database
