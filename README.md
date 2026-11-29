@@ -39,3 +39,16 @@
 </td>
 </tr>
 </table>
+
+## Method
+***Dijkstra*** is an algorithm for finding the shortest paths between nodes in a weighted graph, such as a road network. It was conceived by the computer scientist Edsger W. Dijkstra in 1956 and published in 1959. Given a source node, the algorithm computes the shortest distance from that node to every other node, and the result can be represented as a *shortest-path tree*. It can also be stopped early once a specific destination node has been reached. The algorithm requires all edge weights to be non-negative.
+
+***How it works***
+1. Assign a tentative distance of 0 to the start node and infinity to all other nodes. Mark all nodes as unvisited.
+2. From the unvisited nodes, select the one with the smallest tentative distance as the current node.
+3. For each unvisited neighbor of the current node, calculate the distance through the current node. If it is smaller than the neighbor's stored distance, update it and record the current node as its predecessor.
+4. Mark the current node as visited. A visited node will not be checked again.
+5. Stop when the destination node is visited, or when the smallest tentative distance among unvisited nodes is infinity (no path exists). Otherwise, return to step 2.
+6. Trace the predecessors back from the destination to the start node to obtain the shortest route.
+
+*Source: [Wikipedia](https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm)*
